@@ -4,34 +4,502 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ai-courses · 课程 PDF 库</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css" />
   <style>
     :root {
-      --app-name: ai-courses;
-      --theme-color: #2f6feb;
+      /* MiMo / Xiaomi 风格色系 */
+      --bg: #ffffff;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #fafafa;
+      --text: #1a1a1a;
+      --text-secondary: #525252;
+      --text-muted: #a3a3a3;
+      --border: #e5e5e5;
+      --border-strong: #d4d4d4;
+      --accent: #ff6b00;        /* Xiaomi Orange */
+      --accent-hover: #e85d00;
+      --accent-light: #fff4ed;  /* Orange 50 */
+      --accent-border: #ffd8a8;
+      --code-bg: #1a1a2e;
+      --code-text: #e4e4e7;
+      --sidebar-w: 260px;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.03);
+      --shadow: 0 4px 12px rgba(0,0,0,.05);
+      --shadow-lg: 0 12px 24px rgba(0,0,0,.06);
+      --transition: 150ms ease;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-mono: "SF Mono", "Fira Code", "JetBrains Mono", Menlo, Consolas, monospace;
     }
-    .markdown-section { max-width: 900px; }
-    .sidebar { padding-bottom: 40px; }
-    .sidebar ul { line-height: 1.6; }
-    .sidebar li > a { font-size: 14px; }
-    .pdf-link { color: #2f6feb; }
+
+    body.dark {
+      --bg: #0d0d0d;
+      --bg-elevated: #141414;
+      --bg-subtle: #1a1a1a;
+      --text: #fafafa;
+      --text-secondary: #d4d4d4;
+      --text-muted: #737373;
+      --border: #2a2a2a;
+      --border-strong: #404040;
+      --accent: #ff8c00;
+      --accent-hover: #ff9f1f;
+      --accent-light: #2a1a00;
+      --accent-border: #5c3a00;
+      --code-bg: #0a0a0f;
+      --code-text: #e4e4e7;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+      --shadow: 0 4px 12px rgba(0,0,0,.4);
+      --shadow-lg: 0 12px 24px rgba(0,0,0,.5);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; margin: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.6;
+      font-size: 15px;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    /* 隐藏 docsify 默认 UI */
+    .app-nav { display: none !important; }
+    .sidebar { display: none !important; }
+
+    /* ---------- 自定义顶栏 ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .topbar-brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .topbar-brand:hover { color: var(--accent); }
+    .topbar-divider { width: 1px; height: 20px; background: var(--border); }
+    .topbar-version {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg-subtle);
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .topbar-btn {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+    .topbar-btn:hover { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
+
+    /* ---------- 布局 ---------- */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 52px);
+    }
+
+    /* ---------- 侧边栏 ---------- */
+    .custom-sidebar {
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      overflow-y: auto;
+      padding: 24px 16px 40px;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+    }
+    .sidebar-section { margin-bottom: 28px; }
+    .sidebar-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin: 0 0 10px 8px;
+    }
+    .sidebar-nav { list-style: none; padding: 0; margin: 0; }
+    .sidebar-nav li { margin: 0; }
+    .sidebar-nav a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all var(--transition);
+      border-left: 2px solid transparent;
+    }
+    .sidebar-nav a:hover {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-left-color: var(--accent);
+    }
+    .sidebar-nav a.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 500;
+      border-left-color: var(--accent);
+    }
+    .custom-sidebar::-webkit-scrollbar { width: 6px; }
+    .custom-sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    /* ---------- 搜索 ---------- */
+    .search-box { margin-bottom: 20px; }
+    .search-box input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text);
+      outline: none;
+      transition: all var(--transition);
+    }
+    .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-results {
+      position: absolute;
+      left: 16px; right: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      z-index: 50;
+      display: none;
+    }
+    .search-results.open { display: block; }
+    .search-results li { padding: 10px 14px; cursor: pointer; }
+    .search-results li:hover { background: var(--accent-light); }
+    .search-results li.active { background: var(--accent-light); color: var(--accent); }
+
+    /* ---------- 主内容区 ---------- */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 40px 56px 80px;
+    }
+    .content { max-width: 860px; margin: 0 auto; }
+
+    /* Hero */
+    .hero {
+      margin: -40px -56px 48px;
+      padding: 56px 56px 48px;
+      background: linear-gradient(135deg, #fff7ed 0%, #fff 100%);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; top: 0; right: 0;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,107,0,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.4px;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .hero p {
+      margin: 0; font-size: 16px; font-weight: 400;
+      color: var(--text-secondary); max-width: 600px;
+    }
+
+    /* 排版 */
+    .content h1 {
+      font-size: 32px; font-weight: 800; letter-spacing: -0.6px;
+      margin: 0 0 16px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .content h2 {
+      font-size: 21px; font-weight: 700;
+      margin: 40px 0 14px;
+      padding-left: 12px;
+      border-left: 3px solid var(--accent);
+    }
+    .content h3 { font-size: 16px; font-weight: 600; margin-top: 28px; color: var(--text-secondary); }
+    .content p { margin: 12px 0; line-height: 1.7; }
+    .content a { color: var(--accent); font-weight: 500; text-decoration: none; border-bottom: 1px solid transparent; }
+    .content a:hover { border-bottom-color: var(--accent); }
+    .content a[href$=".pdf"]::after { content: " ↗"; font-size: 0.8em; opacity: 0.55; }
+
+    /* 表格 */
+    .content table {
+      width: 100%; margin: 20px 0;
+      border-collapse: separate; border-spacing: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-sm);
+    }
+    .content thead th {
+      padding: 12px 14px; text-align: left;
+      font-weight: 600; font-size: 12.5px;
+      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .content tbody td {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-secondary);
+    }
+    .content tbody tr:hover { background: var(--accent-light); }
+    .content tbody tr:last-child td { border-bottom: none; }
+
+    /* 代码 */
+    .content code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-subtle);
+      color: var(--accent);
+      padding: 0.15em 0.5em;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .content pre {
+      margin: 20px 0; padding: 0; overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--code-bg);
+      box-shadow: var(--shadow-sm);
+    }
+    .content pre code {
+      display: block; padding: 16px 18px;
+      background: none; color: var(--code-text);
+      border: none; border-radius: 0; font-size: 13px; line-height: 1.6;
+    }
+
+    /* 引用 */
+    .content blockquote {
+      margin: 18px 0; padding: 14px 18px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: var(--accent-light);
+      color: var(--text-secondary);
+    }
+
+    /* 图片 */
+    .content img { border-radius: 8px; box-shadow: var(--shadow-sm); max-width: 100%; }
+    .content hr { border: none; height: 1px; background: var(--border); margin: 36px 0; }
+
+    /* 主题切换 */
+    #theme-toggle {
+      position: fixed; right: 20px; bottom: 24px; z-index: 200;
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 17px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow);
+      transition: all var(--transition);
+    }
+    #theme-toggle:hover { transform: scale(1.06); border-color: var(--accent-border); color: var(--accent); }
+
+    /* 移动端 */
+    @media (max-width: 1024px) {
+      .main { padding: 32px 28px 70px; }
+      .hero { margin-left: -28px; margin-right: -28px; padding: 44px 28px; }
+      .hero h1 { font-size: 36px; }
+    }
+    @media (max-width: 768px) {
+      .topbar { padding: 0 16px; }
+      .topbar-version { display: none; }
+      .custom-sidebar { position: fixed; left: -100%; top: 0; height: 100vh; z-index: 300;
+        box-shadow: var(--shadow-lg); transition: left .25s ease; }
+      .custom-sidebar.open { left: 0; }
+      .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 250; }
+      .sidebar-overlay.visible { display: block; }
+      .main { padding: 24px 18px 60px; }
+      .hero { margin-left: -18px; margin-right: -18px; padding: 36px 18px; }
+      .hero h1 { font-size: 28px; }
+      .content h1 { font-size: 26px; }
+      .content table { font-size: 12.5px; }
+    }
   </style>
 </head>
 <body>
-  <div id="app"></div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="topbar-brand">ai-courses</a>
+      <span class="topbar-divider"></span>
+      <span class="topbar-version">v1.0</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="theme-toggle" class="topbar-btn" title="切换深色/浅色" aria-label="切换主题">🌙</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="custom-sidebar">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="搜索课程 / 讲次" autocomplete="off" />
+        <ul class="search-results" id="search-results"></ul>
+      </div>
+      <div id="sidebar-nav"></div>
+    </aside>
+
+    <div class="main">
+      <div class="content" id="app"></div>
+    </div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
   <script>
-    // 让指向 PDF 的链接在新标签页打开，避免 docsify 路由拦截
-    document.addEventListener('click', function (e) {
-      var a = e.target && e.target.closest ? e.target.closest('a') : null;
-      if (!a) return;
-      var href = a.getAttribute('href') || '';
-      if (/\.pdf($|\?)/i.test(href)) {
-        e.preventDefault();
-        e.stopPropagation();
-        window.open(a.href, '_blank', 'noopener');
+    /* ---------- 主题 ---------- */
+    (function () {
+      var saved = localStorage.getItem('ai-courses-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var dark = saved ? saved === 'dark' : prefersDark;
+      if (dark) document.body.classList.add('dark');
+      var btn = document.getElementById('theme-toggle');
+      function render() { btn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙'; }
+      render();
+      btn.addEventListener('click', function () {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('ai-courses-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+        render();
+      });
+    })();
+
+    /* ---------- 移动端侧边栏 ---------- */
+    (function () {
+      var sidebar = document.querySelector('.custom-sidebar');
+      var overlay = document.getElementById('sidebar-overlay');
+      var brand = document.querySelector('.topbar-brand');
+      if (sidebar && overlay && brand) {
+        var hamburger = document.createElement('button');
+        hamburger.className = 'topbar-btn';
+        hamburger.setAttribute('aria-label', '打开菜单');
+        hamburger.innerHTML = '☰';
+        hamburger.style.marginRight = '8px';
+        brand.parentNode.insertBefore(hamburger, brand);
+        hamburger.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+          overlay.classList.toggle('visible');
+        });
+        overlay.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          overlay.classList.remove('visible');
+        });
       }
-    }, true);
+    })();
+
+    /* ---------- PDF 链接新标签 ---------- */
+    function forcePdfBlank() {
+      document.querySelectorAll('a[href$=".pdf"], a[href$=".pdf?"]').forEach(function (a) {
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      });
+    }
+    document.addEventListener('DOMContentLoaded', forcePdfBlank);
+    document.addEventListener('DOMContentLoaded', function () {
+      var check = setInterval(function () {
+        if (window.Docsify) {
+          clearInterval(check);
+          window.Docsify.router.on('complete', forcePdfBlank);
+        }
+      }, 50);
+    });
+
+    /* ---------- 手动加载 sidebar 与搜索 ---------- */
+    function mdToHtml(md) {
+      return md
+        .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
+        .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
+        .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
+        .replace(/^\s*-\s+\[([^\]]+)\]\(([^)]+)\)/gm, '<li><a href="$2">$1</a></li>')
+        .replace(/^\s*-\s+(.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>)/s, '<ul class="sidebar-nav">$1</ul>');
+    }
+
+    fetch('_sidebar.md')
+      .then(function (r) { return r.text(); })
+      .then(function (md) {
+        var html = mdToHtml(md);
+        document.getElementById('sidebar-nav').innerHTML = html;
+        // 激活当前
+        var path = window.location.hash.slice(2) || 'README.md';
+        document.querySelectorAll('.sidebar-nav a').forEach(function (el) {
+          if (el.getAttribute('href') === path) el.classList.add('active');
+        });
+      });
+
+    /* 简易客户端搜索 */
+    (function () {
+      var input = document.getElementById('search-input');
+      var results = document.getElementById('search-results');
+      var links = [];
+      function collect() {
+        links = Array.from(document.querySelectorAll('.sidebar-nav a')).map(function (a) {
+          return { text: a.textContent.trim(), href: a.getAttribute('href') };
+        });
+      }
+      setTimeout(collect, 500);
+      input.addEventListener('focus', function () { collect(); results.classList.add('open'); });
+      input.addEventListener('blur', function () { setTimeout(function () { results.classList.remove('open'); }, 150); });
+      input.addEventListener('input', function () {
+        var q = input.value.toLowerCase().trim();
+        if (!q) { results.innerHTML = ''; results.classList.add('open'); return; }
+        var filtered = links.filter(function (l) { return l.text.toLowerCase().includes(q); }).slice(0, 8);
+        results.innerHTML = filtered.map(function (l) {
+          return '<li><a href="' + l.href + '">' + l.text + '</a></li>';
+        }).join('');
+        results.classList.add('open');
+      });
+      results.addEventListener('click', function (e) {
+        var a = e.target.closest('a');
+        if (a) { input.value = ''; results.classList.remove('open'); }
+      });
+    })();
   </script>
 
   <script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
@@ -39,18 +507,15 @@
   <script src="//cdn.jsdelivr.net/npm/docsify@4/lib/plugins/zoom-image.min.js"></script>
   <script>
     window.$docsify = {
-      name: 'ai-courses',
+      name: '',
       repo: '',
-      loadSidebar: true,
-      loadNavbar: true,
+      basePath: '/ai-courses/',
+      loadSidebar: false,
+      loadNavbar: false,
       subMaxLevel: 2,
       auto2top: true,
       homepage: 'README.md',
-      search: {
-        placeholder: '搜索课程/讲次',
-        noData: '没有结果',
-        depth: 3
-      }
+      search: { placeholder: '搜索课程 / 讲次', noData: '没有找到结果', depth: 3 }
     };
   </script>
 </body>
