@@ -206,14 +206,14 @@
     .main {
       flex: 1;
       min-width: 0;
-      padding: 40px 56px 80px;
+      padding: 40px 40px 80px;
     }
-    .content { max-width: 860px; margin: 0 auto; }
+    .content { max-width: 900px; margin: 0 auto; }
 
     /* Hero */
     .hero {
-      margin: -40px -56px 48px;
-      padding: 56px 56px 48px;
+      margin: -40px -40px 48px;
+      padding: 56px 40px 48px;
       background: linear-gradient(135deg, #fff7ed 0%, #fff 100%);
       border-bottom: 1px solid var(--border);
       position: relative;
@@ -264,7 +264,7 @@
     .content p { margin: 12px 0; line-height: 1.7; }
     .content a { color: var(--accent); font-weight: 500; text-decoration: none; border-bottom: 1px solid transparent; }
     .content a:hover { border-bottom-color: var(--accent); }
-    .content a[href$=".pdf"]::after { content: " ↗"; font-size: 0.8em; opacity: 0.55; }
+    .content a[href$=".pdf"] { color: var(--accent); }
 
     /* 表格 */
     .content table {
@@ -343,6 +343,55 @@
     }
     #theme-toggle:hover { transform: scale(1.06); border-color: var(--accent-border); color: var(--accent); }
 
+    /* ---------- PDF 查看器模态框 ---------- */
+    .pdf-modal {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .pdf-modal.open { display: flex; }
+    .pdf-modal-inner {
+      width: 100%; max-width: 1100px; height: 100%; max-height: 92vh;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .pdf-modal-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .pdf-modal-title {
+      font-size: 14px; font-weight: 600; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      flex: 1; margin: 0 12px;
+    }
+    .pdf-modal-actions { display: flex; align-items: center; gap: 6px; }
+    .pdf-modal-btn {
+      width: 34px; height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      transition: all var(--transition);
+    }
+    .pdf-modal-btn:hover { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
+    .pdf-modal-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .pdf-modal iframe {
+      flex: 1; width: 100%; border: none;
+      background: var(--bg-subtle);
+    }
+
     /* 移动端 */
     @media (max-width: 1024px) {
       .main { padding: 32px 28px 70px; }
@@ -393,6 +442,22 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
+  <!-- PDF 查看器 -->
+  <div class="pdf-modal" id="pdf-modal">
+    <div class="pdf-modal-inner">
+      <div class="pdf-modal-bar">
+        <span class="pdf-modal-title" id="pdf-modal-title">PDF</span>
+        <div class="pdf-modal-actions">
+          <button class="pdf-modal-btn" id="pdf-prev" title="上一页">◀</button>
+          <button class="pdf-modal-btn" id="pdf-next" title="下一页">▶</button>
+          <a class="pdf-modal-btn" id="pdf-download" title="下载" download>⬇</a>
+          <button class="pdf-modal-btn" id="pdf-close" title="关闭">✕</button>
+        </div>
+      </div>
+      <iframe id="pdf-frame" src=""></iframe>
+    </div>
+  </div>
+
   <script>
     /* ---------- 主题 ---------- */
     (function () {
@@ -433,22 +498,68 @@
       }
     })();
 
-    /* ---------- PDF 链接新标签 ---------- */
-    function forcePdfBlank() {
-      document.querySelectorAll('a[href$=".pdf"], a[href$=".pdf?"]').forEach(function (a) {
-        a.setAttribute('target', '_blank');
-        a.setAttribute('rel', 'noopener noreferrer');
+    /* ---------- PDF 查看器模态框 ---------- */
+    var pdfList = [];
+    var pdfIndex = -1;
+
+    function buildPdfList() {
+      pdfList = Array.from(document.querySelectorAll('a[href$=".pdf"]')).map(function (a) {
+        return { href: a.href, title: a.textContent.replace(/\s*↗\s*$/, '').trim() || a.href.split('/').pop() };
       });
     }
-    document.addEventListener('DOMContentLoaded', forcePdfBlank);
+
+    function openPdf(idx) {
+      if (idx < 0 || idx >= pdfList.length) return;
+      pdfIndex = idx;
+      var item = pdfList[idx];
+      document.getElementById('pdf-modal-title').textContent = item.title;
+      document.getElementById('pdf-frame').src = item.href;
+      var dl = document.getElementById('pdf-download');
+      dl.href = item.href;
+      dl.setAttribute('download', item.title);
+      document.getElementById('pdf-prev').disabled = idx === 0;
+      document.getElementById('pdf-next').disabled = idx === pdfList.length - 1;
+      document.getElementById('pdf-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePdf() {
+      document.getElementById('pdf-modal').classList.remove('open');
+      document.getElementById('pdf-frame').src = '';
+      document.body.style.overflow = '';
+      pdfIndex = -1;
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
-      var check = setInterval(function () {
-        if (window.Docsify) {
-          clearInterval(check);
-          window.Docsify.router.on('complete', forcePdfBlank);
-        }
-      }, 50);
+      buildPdfList();
+      setTimeout(buildPdfList, 800);
+      if (window.Docsify) {
+        window.Docsify.router.on('complete', function () { buildPdfList(); });
+      }
     });
+
+    document.getElementById('pdf-close').addEventListener('click', closePdf);
+    document.getElementById('pdf-prev').addEventListener('click', function () { openPdf(pdfIndex - 1); });
+    document.getElementById('pdf-next').addEventListener('click', function () { openPdf(pdfIndex + 1); });
+    document.getElementById('pdf-modal').addEventListener('click', function (e) {
+      if (e.target === this) closePdf();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePdf();
+      if (pdfIndex >= 0 && e.key === 'ArrowLeft') openPdf(pdfIndex - 1);
+      if (pdfIndex >= 0 && e.key === 'ArrowRight') openPdf(pdfIndex + 1);
+    });
+
+    // 捕获阶段拦截 PDF 点击 → 模态框
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href$=".pdf"]') : null;
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var idx = pdfList.findIndex(function (p) { return p.href === a.href; });
+      if (idx === -1) { buildPdfList(); idx = pdfList.findIndex(function (p) { return p.href === a.href; }); }
+      if (idx >= 0) openPdf(idx);
+    }, true);
 
     /* ---------- 手动加载 sidebar 与搜索 ---------- */
     function mdToHtml(md) {
