@@ -4,60 +4,55 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ai-courses · 课程 PDF 库</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css" />
   <style>
     :root {
-      /* MiMo / Xiaomi 风格色系 */
       --bg: #ffffff;
       --bg-elevated: #ffffff;
-      --bg-subtle: #fafafa;
+      --bg-subtle: #f7f7f8;
       --text: #1a1a1a;
-      --text-secondary: #525252;
-      --text-muted: #a3a3a3;
-      --border: #e5e5e5;
-      --border-strong: #d4d4d4;
-      --accent: #ff6b00;        /* Xiaomi Orange */
+      --text-secondary: #52525b;
+      --text-muted: #a1a1aa;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --accent: #ff6b00;
       --accent-hover: #e85d00;
-      --accent-light: #fff4ed;  /* Orange 50 */
+      --accent-light: #fff4ed;
       --accent-border: #ffd8a8;
-      --code-bg: #1a1a2e;
+      --code-bg: #18181b;
       --code-text: #e4e4e7;
-      --sidebar-w: 260px;
+      --sidebar-w: 272px;
       --radius: 8px;
       --radius-lg: 12px;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,.03);
-      --shadow: 0 4px 12px rgba(0,0,0,.05);
-      --shadow-lg: 0 12px 24px rgba(0,0,0,.06);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
+      --shadow: 0 4px 12px rgba(0,0,0,.06);
+      --shadow-lg: 0 12px 28px rgba(0,0,0,.10);
       --transition: 150ms ease;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
       --font-mono: "SF Mono", "Fira Code", "JetBrains Mono", Menlo, Consolas, monospace;
     }
-
     body.dark {
-      --bg: #0d0d0d;
-      --bg-elevated: #141414;
-      --bg-subtle: #1a1a1a;
-      --text: #fafafa;
-      --text-secondary: #d4d4d4;
-      --text-muted: #737373;
-      --border: #2a2a2a;
-      --border-strong: #404040;
+      --bg: #0d0d0f;
+      --bg-elevated: #161618;
+      --bg-subtle: #1c1c1f;
+      --text: #f4f4f5;
+      --text-secondary: #d4d4d8;
+      --text-muted: #71717a;
+      --border: #27272a;
+      --border-strong: #3f3f46;
       --accent: #ff8c00;
       --accent-hover: #ff9f1f;
-      --accent-light: #2a1a00;
+      --accent-light: #241a0a;
       --accent-border: #5c3a00;
-      --code-bg: #0a0a0f;
+      --code-bg: #09090b;
       --code-text: #e4e4e7;
       --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
       --shadow: 0 4px 12px rgba(0,0,0,.4);
-      --shadow-lg: 0 12px 24px rgba(0,0,0,.5);
+      --shadow-lg: 0 12px 28px rgba(0,0,0,.55);
     }
 
     * { box-sizing: border-box; }
-
-    html, body { height: 100%; margin: 0; }
-
+    html, body { height: 100%; margin: 0; overflow-x: hidden; }
     body {
       background: var(--bg);
       color: var(--text);
@@ -69,202 +64,208 @@
       transition: background .2s ease, color .2s ease;
     }
 
-    /* 隐藏 docsify 默认 UI */
-    .app-nav { display: none !important; }
-    .sidebar { display: none !important; }
+    /* 彻底干掉 docsify 默认 UI 与 vue.css 的浅色背景 */
+    .app-nav, .sidebar, .app-root, .sidebar-toggle { display: none !important; }
+    .markdown-section {
+      background: transparent !important;
+      color: var(--text) !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    /* 覆盖 vue.css 表格斑马纹白行（深色下发白的元凶），保留自定义表头/容器样式 */
+    .markdown-section table tr:nth-child(2n),
+    .markdown-section table tbody tr:nth-child(even) {
+      background: transparent !important;
+    }
+    .markdown-section table tbody tr:hover { background: var(--accent-light) !important; }
+    .markdown-section table:not([class]) { background: var(--bg-elevated); }
 
-    /* ---------- 自定义顶栏 ---------- */
+    /* ---------- 顶栏 ---------- */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 24px;
-      background: var(--bg);
+      position: sticky; top: 0; z-index: 100;
+      height: 54px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 22px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: saturate(180%) blur(10px);
+      -webkit-backdrop-filter: saturate(180%) blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
     .topbar-brand {
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.3px;
-      color: var(--text);
-      text-decoration: none;
+      font-weight: 700; font-size: 16px; letter-spacing: -0.3px;
+      color: var(--text); text-decoration: none;
     }
     .topbar-brand:hover { color: var(--accent); }
-    .topbar-divider { width: 1px; height: 20px; background: var(--border); }
+    .topbar-divider { width: 1px; height: 18px; background: var(--border); }
     .topbar-version {
-      font-size: 12px;
-      color: var(--text-muted);
-      padding: 2px 8px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: var(--bg-subtle);
+      font-size: 12px; color: var(--text-muted);
+      padding: 2px 8px; border: 1px solid var(--border);
+      border-radius: 4px; background: var(--bg-subtle);
     }
     .topbar-actions { display: flex; align-items: center; gap: 8px; }
     .topbar-btn {
       width: 36px; height: 36px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 15px;
-      cursor: pointer;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg-elevated); color: var(--text);
+      font-size: 15px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       transition: all var(--transition);
     }
     .topbar-btn:hover { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
 
     /* ---------- 布局 ---------- */
-    .layout {
-      display: flex;
-      min-height: calc(100vh - 52px);
-    }
+    .layout { display: flex; min-height: calc(100vh - 54px); }
 
     /* ---------- 侧边栏 ---------- */
     .custom-sidebar {
-      position: sticky;
-      top: 52px;
-      height: calc(100vh - 52px);
-      width: var(--sidebar-w);
-      flex-shrink: 0;
+      position: sticky; top: 54px;
+      height: calc(100vh - 54px);
+      width: var(--sidebar-w); flex-shrink: 0;
       overflow-y: auto;
-      padding: 24px 16px 40px;
+      padding: 20px 14px 48px;
       background: var(--bg);
       border-right: 1px solid var(--border);
-    }
-    .sidebar-section { margin-bottom: 28px; }
-    .sidebar-section-title {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-      margin: 0 0 10px 8px;
-    }
-    .sidebar-nav { list-style: none; padding: 0; margin: 0; }
-    .sidebar-nav li { margin: 0; }
-    .sidebar-nav a {
-      display: block;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      transition: all var(--transition);
-      border-left: 2px solid transparent;
-    }
-    .sidebar-nav a:hover {
-      background: var(--accent-light);
-      color: var(--accent);
-      border-left-color: var(--accent);
-    }
-    .sidebar-nav a.active {
-      background: var(--accent-light);
-      color: var(--accent);
-      font-weight: 500;
-      border-left-color: var(--accent);
     }
     .custom-sidebar::-webkit-scrollbar { width: 6px; }
     .custom-sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
-    /* ---------- 搜索 ---------- */
-    .search-box { margin-bottom: 20px; }
+    /* 搜索 */
+    .search-box { position: relative; margin-bottom: 18px; }
     .search-box input {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 13.5px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg-subtle);
-      color: var(--text);
-      outline: none;
+      width: 100%; padding: 9px 12px;
+      font-size: 13px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--bg-subtle);
+      color: var(--text); outline: none;
       transition: all var(--transition);
     }
-    .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+    .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); background: var(--bg-elevated); }
     .search-box input::placeholder { color: var(--text-muted); }
     .search-results {
-      position: absolute;
-      left: 16px; right: 16px;
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
-      overflow: hidden;
-      z-index: 50;
-      display: none;
+      overflow: hidden; z-index: 60; display: none;
     }
     .search-results.open { display: block; }
-    .search-results li { padding: 10px 14px; cursor: pointer; }
-    .search-results li:hover { background: var(--accent-light); }
-    .search-results li.active { background: var(--accent-light); color: var(--accent); }
-
-    /* ---------- 主内容区 ---------- */
-    .main {
-      flex: 1;
-      min-width: 0;
-      padding: 40px 40px 80px;
+    .search-results a {
+      display: block; padding: 9px 14px;
+      font-size: 13px; color: var(--text-secondary);
+      text-decoration: none; border: none;
     }
-    .content { max-width: 900px; margin: 0 auto; }
+    .search-results a:hover { background: var(--accent-light); color: var(--accent); }
+
+    /* 侧边栏层级 */
+    .side-home {
+      display: block; padding: 7px 10px; margin-bottom: 14px;
+      border-radius: 7px; font-size: 13.5px; font-weight: 600;
+      color: var(--text); text-decoration: none;
+      border: 1px solid var(--border); background: var(--bg-subtle);
+      transition: all var(--transition);
+    }
+    .side-home:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-light); }
+    .side-group { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .side-group:last-child { border-bottom: none; margin-bottom: 0; }
+    .side-group-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 8px; border-radius: 7px; cursor: pointer;
+      transition: background var(--transition);
+    }
+    .side-group-head:hover { background: var(--bg-subtle); }
+    .side-dot {
+      width: 7px; height: 7px; flex-shrink: 0;
+      border-radius: 2px; transform: rotate(45deg);
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    }
+    .side-group-title {
+      flex: 1; min-width: 0;
+      font-size: 13px; font-weight: 600; line-height: 1.35;
+      color: var(--text); text-decoration: none;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .side-group-title:hover { color: var(--accent); }
+    .side-caret {
+      flex-shrink: 0; width: 18px; text-align: center;
+      font-size: 10px; color: var(--text-muted);
+      transition: transform var(--transition);
+    }
+    .side-group.collapsed .side-caret { transform: rotate(-90deg); }
+    .side-group.collapsed .side-list { display: none; }
+    .side-list {
+      position: relative; list-style: none;
+      padding: 4px 0 0 16px; margin: 0;
+    }
+    .side-list::before {
+      content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px;
+      width: 1px; background: var(--border);
+    }
+    .side-list li { margin: 1px 0; }
+    .side-list a {
+      display: block; padding: 5px 10px;
+      border-radius: 6px; font-size: 12.5px; line-height: 1.4;
+      color: var(--text-secondary); text-decoration: none;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: all var(--transition);
+    }
+    .side-list a:hover { background: var(--accent-light); color: var(--accent); }
+    .side-list a.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+
+    /* ---------- 主内容 ---------- */
+    .main { flex: 1; min-width: 0; padding: 0; }
+    .content { position: static !important; left: auto !important; max-width: 940px; margin: 0 auto; padding: 36px 44px 90px; }
 
     /* Hero */
     .hero {
-      margin: -40px -40px 48px;
-      padding: 56px 40px 48px;
-      background: linear-gradient(135deg, #fff7ed 0%, #fff 100%);
+      margin: -36px -44px 44px;
+      padding: 52px 44px 44px;
+      background: linear-gradient(135deg, var(--accent-light) 0%, var(--bg) 78%);
       border-bottom: 1px solid var(--border);
-      position: relative;
+      position: relative; overflow: hidden;
     }
     .hero::before {
-      content: "";
-      position: absolute; top: 0; right: 0;
-      width: 300px; height: 300px;
-      background: radial-gradient(circle, rgba(255,107,0,.12) 0%, transparent 70%);
+      content: ""; position: absolute; top: 0; right: 0;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 70%);
       pointer-events: none;
     }
     .hero-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      font-size: 12px; font-weight: 600; letter-spacing: 0.4px;
+      position: relative; z-index: 1;
+      display: inline-block; padding: 4px 12px;
+      font-size: 12px; font-weight: 600; letter-spacing: .4px;
       border-radius: 999px;
-      background: var(--accent-light);
-      color: var(--accent);
+      background: var(--accent-light); color: var(--accent);
       border: 1px solid var(--accent-border);
       margin-bottom: 16px;
     }
     .hero h1 {
-      margin: 0 0 12px;
-      font-size: 44px;
-      font-weight: 800;
-      letter-spacing: -1px;
-      line-height: 1.1;
-      color: var(--text);
+      position: relative; z-index: 1;
+      margin: 0 0 12px; font-size: 46px; font-weight: 800;
+      letter-spacing: -1px; line-height: 1.08; color: var(--text);
     }
     .hero p {
-      margin: 0; font-size: 16px; font-weight: 400;
-      color: var(--text-secondary); max-width: 600px;
+      position: relative; z-index: 1;
+      margin: 0; font-size: 16.5px; color: var(--text-secondary); max-width: 620px;
     }
 
     /* 排版 */
     .content h1 {
-      font-size: 32px; font-weight: 800; letter-spacing: -0.6px;
-      margin: 0 0 16px; padding-bottom: 16px;
+      font-size: 30px; font-weight: 800; letter-spacing: -0.5px;
+      margin: 0 0 16px; padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
     .content h2 {
       font-size: 21px; font-weight: 700;
-      margin: 40px 0 14px;
-      padding-left: 12px;
+      margin: 42px 0 14px; padding-left: 12px;
       border-left: 3px solid var(--accent);
+      scroll-margin-top: 70px;
     }
-    .content h3 { font-size: 16px; font-weight: 600; margin-top: 28px; color: var(--text-secondary); }
-    .content p { margin: 12px 0; line-height: 1.7; }
-    .content a { color: var(--accent); font-weight: 500; text-decoration: none; border-bottom: 1px solid transparent; }
-    .content a:hover { border-bottom-color: var(--accent); }
-    .content a[href$=".pdf"] { color: var(--accent); }
+    .content h3 { font-size: 16px; font-weight: 600; margin-top: 26px; color: var(--text-secondary); }
+    .content p { margin: 12px 0; line-height: 1.72; }
+    .content a { color: var(--accent); font-weight: 500; text-decoration: none; }
+    .content a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
     /* 表格 */
     .content table {
@@ -277,37 +278,30 @@
       box-shadow: var(--shadow-sm);
     }
     .content thead th {
-      padding: 12px 14px; text-align: left;
-      font-weight: 600; font-size: 12.5px;
-      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 11px 14px; text-align: left;
+      font-weight: 600; font-size: 12px;
+      color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
     }
     .content tbody td {
       padding: 11px 14px;
       border-top: 1px solid var(--border);
-      vertical-align: top;
-      color: var(--text-secondary);
+      vertical-align: top; color: var(--text-secondary);
     }
     .content tbody tr:hover { background: var(--accent-light); }
-    .content tbody tr:last-child td { border-bottom: none; }
 
     /* 代码 */
     .content code {
-      font-family: var(--font-mono);
-      font-size: 0.88em;
-      background: var(--bg-subtle);
-      color: var(--accent);
-      padding: 0.15em 0.5em;
-      border-radius: 6px;
-      border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: .88em;
+      background: var(--bg-subtle); color: var(--accent);
+      padding: .15em .5em; border-radius: 6px; border: 1px solid var(--border);
     }
     .content pre {
       margin: 20px 0; padding: 0; overflow: auto;
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      background: var(--code-bg);
-      box-shadow: var(--shadow-sm);
+      background: var(--code-bg); box-shadow: var(--shadow-sm);
     }
     .content pre code {
       display: block; padding: 16px 18px;
@@ -320,37 +314,31 @@
       margin: 18px 0; padding: 14px 18px;
       border-left: 3px solid var(--accent);
       border-radius: 0 8px 8px 0;
-      background: var(--accent-light);
-      color: var(--text-secondary);
+      background: var(--accent-light); color: var(--text-secondary);
     }
+    .content blockquote p { color: inherit; margin: 6px 0; }
 
-    /* 图片 */
     .content img { border-radius: 8px; box-shadow: var(--shadow-sm); max-width: 100%; }
     .content hr { border: none; height: 1px; background: var(--border); margin: 36px 0; }
 
     /* 主题切换 */
     #theme-toggle {
       position: fixed; right: 20px; bottom: 24px; z-index: 200;
-      width: 40px; height: 40px; border-radius: 50%;
+      width: 42px; height: 42px; border-radius: 50%;
       border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-size: 17px;
-      cursor: pointer;
+      background: var(--bg-elevated); color: var(--text);
+      font-size: 17px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: var(--shadow);
-      transition: all var(--transition);
+      box-shadow: var(--shadow); transition: all var(--transition);
     }
     #theme-toggle:hover { transform: scale(1.06); border-color: var(--accent-border); color: var(--accent); }
 
-    /* ---------- PDF 查看器模态框 ---------- */
+    /* PDF 模态框 */
     .pdf-modal {
       position: fixed; inset: 0; z-index: 500;
       background: rgba(0,0,0,.55);
       backdrop-filter: blur(4px);
-      display: none;
-      align-items: center; justify-content: center;
-      padding: 24px;
+      display: none; align-items: center; justify-content: center; padding: 24px;
     }
     .pdf-modal.open { display: flex; }
     .pdf-modal-inner {
@@ -358,15 +346,12 @@
       background: var(--bg-elevated);
       border-radius: var(--radius-lg);
       box-shadow: 0 24px 60px rgba(0,0,0,.35);
-      overflow: hidden;
-      display: flex; flex-direction: column;
+      overflow: hidden; display: flex; flex-direction: column;
     }
     .pdf-modal-bar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      flex-shrink: 0;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      background: var(--bg); flex-shrink: 0;
     }
     .pdf-modal-title {
       font-size: 14px; font-weight: 600; color: var(--text);
@@ -375,42 +360,37 @@
     }
     .pdf-modal-actions { display: flex; align-items: center; gap: 6px; }
     .pdf-modal-btn {
-      width: 34px; height: 34px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      color: var(--text);
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px;
+      width: 34px; height: 34px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--bg-elevated); color: var(--text);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 15px; text-decoration: none !important;
       transition: all var(--transition);
     }
     .pdf-modal-btn:hover { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
     .pdf-modal-btn:disabled { opacity: .35; cursor: not-allowed; }
-    .pdf-modal iframe {
-      flex: 1; width: 100%; border: none;
-      background: var(--bg-subtle);
-    }
+    .pdf-modal iframe { flex: 1; width: 100%; border: none; background: var(--bg-subtle); }
 
     /* 移动端 */
     @media (max-width: 1024px) {
-      .main { padding: 32px 28px 70px; }
-      .hero { margin-left: -28px; margin-right: -28px; padding: 44px 28px; }
-      .hero h1 { font-size: 36px; }
+      .content { padding: 30px 26px 80px; }
+      .hero { margin: -30px -26px 40px; padding: 44px 26px; }
+      .hero h1 { font-size: 38px; }
     }
     @media (max-width: 768px) {
-      .topbar { padding: 0 16px; }
-      .topbar-version { display: none; }
-      .custom-sidebar { position: fixed; left: -100%; top: 0; height: 100vh; z-index: 300;
-        box-shadow: var(--shadow-lg); transition: left .25s ease; }
+      .topbar { padding: 0 15px; }
+      .topbar-version, .topbar-divider { display: none; }
+      .custom-sidebar {
+        position: fixed; left: -100%; top: 0; height: 100vh; z-index: 300;
+        box-shadow: var(--shadow-lg); transition: left .25s ease;
+      }
       .custom-sidebar.open { left: 0; }
       .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 250; }
       .sidebar-overlay.visible { display: block; }
-      .main { padding: 24px 18px 60px; }
-      .hero { margin-left: -18px; margin-right: -18px; padding: 36px 18px; }
-      .hero h1 { font-size: 28px; }
-      .content h1 { font-size: 26px; }
-      .content table { font-size: 12.5px; }
+      .content { padding: 24px 16px 70px; }
+      .hero { margin: -24px -16px 36px; padding: 34px 16px; }
+      .hero h1 { font-size: 30px; }
+      .content h1 { font-size: 25px; }
+      .content table { font-size: 12px; }
     }
   </style>
 </head>
@@ -430,7 +410,7 @@
     <aside class="custom-sidebar">
       <div class="search-box">
         <input type="text" id="search-input" placeholder="搜索课程 / 讲次" autocomplete="off" />
-        <ul class="search-results" id="search-results"></ul>
+        <div class="search-results" id="search-results"></div>
       </div>
       <div id="sidebar-nav"></div>
     </aside>
@@ -442,7 +422,6 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-  <!-- PDF 查看器 -->
   <div class="pdf-modal" id="pdf-modal">
     <div class="pdf-modal-inner">
       <div class="pdf-modal-bar">
@@ -459,7 +438,7 @@
   </div>
 
   <script>
-    /* ---------- 主题 ---------- */
+    /* 主题 */
     (function () {
       var saved = localStorage.getItem('ai-courses-theme');
       var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -475,39 +454,32 @@
       });
     })();
 
-    /* ---------- 移动端侧边栏 ---------- */
+    /* 移动端菜单 */
     (function () {
       var sidebar = document.querySelector('.custom-sidebar');
       var overlay = document.getElementById('sidebar-overlay');
       var brand = document.querySelector('.topbar-brand');
-      if (sidebar && overlay && brand) {
-        var hamburger = document.createElement('button');
-        hamburger.className = 'topbar-btn';
-        hamburger.setAttribute('aria-label', '打开菜单');
-        hamburger.innerHTML = '☰';
-        hamburger.style.marginRight = '8px';
-        brand.parentNode.insertBefore(hamburger, brand);
-        hamburger.addEventListener('click', function () {
-          sidebar.classList.toggle('open');
-          overlay.classList.toggle('visible');
-        });
-        overlay.addEventListener('click', function () {
-          sidebar.classList.remove('open');
-          overlay.classList.remove('visible');
-        });
-      }
+      var hamburger = document.createElement('button');
+      hamburger.className = 'topbar-btn';
+      hamburger.setAttribute('aria-label', '打开菜单');
+      hamburger.innerHTML = '☰';
+      hamburger.style.marginRight = '4px';
+      brand.parentNode.insertBefore(hamburger, brand);
+      hamburger.addEventListener('click', function () {
+        sidebar.classList.toggle('open'); overlay.classList.toggle('visible');
+      });
+      overlay.addEventListener('click', function () {
+        sidebar.classList.remove('open'); overlay.classList.remove('visible');
+      });
     })();
 
-    /* ---------- PDF 查看器模态框 ---------- */
-    var pdfList = [];
-    var pdfIndex = -1;
-
+    /* PDF 模态框 */
+    var pdfList = [], pdfIndex = -1;
     function buildPdfList() {
       pdfList = Array.from(document.querySelectorAll('a[href$=".pdf"]')).map(function (a) {
-        return { href: a.href, title: a.textContent.replace(/\s*↗\s*$/, '').trim() || a.href.split('/').pop() };
+        return { href: a.href, title: a.textContent.trim() || a.href.split('/').pop() };
       });
     }
-
     function openPdf(idx) {
       if (idx < 0 || idx >= pdfList.length) return;
       pdfIndex = idx;
@@ -515,118 +487,186 @@
       document.getElementById('pdf-modal-title').textContent = item.title;
       document.getElementById('pdf-frame').src = item.href;
       var dl = document.getElementById('pdf-download');
-      dl.href = item.href;
-      dl.setAttribute('download', item.title);
+      dl.href = item.href; dl.setAttribute('download', item.title);
       document.getElementById('pdf-prev').disabled = idx === 0;
       document.getElementById('pdf-next').disabled = idx === pdfList.length - 1;
       document.getElementById('pdf-modal').classList.add('open');
       document.body.style.overflow = 'hidden';
     }
-
     function closePdf() {
       document.getElementById('pdf-modal').classList.remove('open');
       document.getElementById('pdf-frame').src = '';
-      document.body.style.overflow = '';
-      pdfIndex = -1;
+      document.body.style.overflow = ''; pdfIndex = -1;
     }
-
-    document.addEventListener('DOMContentLoaded', function () {
-      buildPdfList();
-      setTimeout(buildPdfList, 800);
-      if (window.Docsify) {
-        window.Docsify.router.on('complete', function () { buildPdfList(); });
-      }
-    });
-
     document.getElementById('pdf-close').addEventListener('click', closePdf);
     document.getElementById('pdf-prev').addEventListener('click', function () { openPdf(pdfIndex - 1); });
     document.getElementById('pdf-next').addEventListener('click', function () { openPdf(pdfIndex + 1); });
-    document.getElementById('pdf-modal').addEventListener('click', function (e) {
-      if (e.target === this) closePdf();
-    });
+    document.getElementById('pdf-modal').addEventListener('click', function (e) { if (e.target === this) closePdf(); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closePdf();
-      if (pdfIndex >= 0 && e.key === 'ArrowLeft') openPdf(pdfIndex - 1);
-      if (pdfIndex >= 0 && e.key === 'ArrowRight') openPdf(pdfIndex + 1);
+      if (pdfIndex >= 0 && e.key === 'ArrowLeft' && !e.target.closest('input')) openPdf(pdfIndex - 1);
+      if (pdfIndex >= 0 && e.key === 'ArrowRight' && !e.target.closest('input')) openPdf(pdfIndex + 1);
     });
-
-    // 捕获阶段拦截 PDF 点击 → 模态框
     document.addEventListener('click', function (e) {
       var a = e.target && e.target.closest ? e.target.closest('a[href$=".pdf"]') : null;
       if (!a) return;
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       var idx = pdfList.findIndex(function (p) { return p.href === a.href; });
       if (idx === -1) { buildPdfList(); idx = pdfList.findIndex(function (p) { return p.href === a.href; }); }
       if (idx >= 0) openPdf(idx);
     }, true);
 
-    /* ---------- 手动加载 sidebar 与搜索 ---------- */
-    function mdToHtml(md) {
-      return md
-        .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
-        .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
-        .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
-        .replace(/^\s*-\s+\[([^\]]+)\]\(([^)]+)\)/gm, '<li><a href="$2">$1</a></li>')
-        .replace(/^\s*-\s+(.+)$/gm, '<li>$1</li>')
-        .replace(/(<li>.*<\/li>)/s, '<ul class="sidebar-nav">$1</ul>');
+    /* 侧边栏：按缩进还原层级 */
+    function parseSidebar(md) {
+      var lines = md.split(/\r?\n/);
+      var root = { children: [] };
+      var stack = [{ indent: -1, node: root }];
+      lines.forEach(function (line) {
+        if (!line.trim()) return;
+        var m = line.match(/^(\s*)-\s+(.*)$/);
+        if (!m) return;
+        var indent = m[1].length;
+        var text = m[2].trim();
+        var node = { text: text, children: [] };
+        var lm = text.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (lm) { node.label = lm[1]; node.href = lm[2]; }
+        else { node.label = text; }
+        while (stack.length && indent <= stack[stack.length - 1].indent) stack.pop();
+        stack[stack.length - 1].node.children.push(node);
+        stack.push({ indent: indent, node: node });
+      });
+      return root;
+    }
+
+    function setActive() {
+      var path = (window.location.hash.slice(2) || 'README.md').split('?')[0];
+      document.querySelectorAll('#sidebar-nav a').forEach(function (el) {
+        var href = el.getAttribute('href') || '';
+        var ok = href === path || href.split('/').pop() === path.split('/').pop();
+        el.classList.toggle('active', ok && !!el.closest('.side-list'));
+      });
+    }
+
+    function renderSidebar(root) {
+      var container = document.getElementById('sidebar-nav');
+      container.innerHTML = '';
+      root.children.forEach(function (node) {
+        // 顶层无子项（如“首页”）→ 独立按钮
+        if (!node.children.length) {
+          if (node.href) {
+            var home = document.createElement('a');
+            home.className = 'side-home';
+            home.href = node.href; home.textContent = node.label;
+            container.appendChild(home);
+          }
+          return;
+        }
+
+        var group = document.createElement('div');
+        group.className = 'side-group';
+
+        var head = document.createElement('div');
+        head.className = 'side-group-head';
+
+        var dot = document.createElement('span');
+        dot.className = 'side-dot';
+        head.appendChild(dot);
+
+        if (node.href) {
+          var titleLink = document.createElement('a');
+          titleLink.className = 'side-group-title';
+          titleLink.href = node.href; titleLink.textContent = node.label;
+          head.appendChild(titleLink);
+        } else {
+          var titleText = document.createElement('span');
+          titleText.className = 'side-group-title';
+          titleText.textContent = node.label;
+          head.appendChild(titleText);
+        }
+
+        var caret = document.createElement('span');
+        caret.className = 'side-caret';
+        caret.textContent = '▾';
+        head.appendChild(caret);
+
+        // 点标题链接 = 跳转；点其它区域 = 折叠/展开
+        head.addEventListener('click', function (e) {
+          if (e.target.closest('.side-group-title')) return;
+          group.classList.toggle('collapsed');
+        });
+
+        group.appendChild(head);
+
+        var ul = document.createElement('ul');
+        ul.className = 'side-list';
+        node.children.forEach(function (child) {
+          var li = document.createElement('li');
+          if (child.href) {
+            var link = document.createElement('a');
+            link.href = child.href; link.textContent = child.label;
+            if (/\.pdf$/i.test(child.href)) link.setAttribute('data-pdf', '1');
+            li.appendChild(link);
+          } else {
+            li.textContent = child.label;
+          }
+          ul.appendChild(li);
+        });
+        group.appendChild(ul);
+        container.appendChild(group);
+      });
+      setActive();
     }
 
     fetch('_sidebar.md')
       .then(function (r) { return r.text(); })
       .then(function (md) {
-        var html = mdToHtml(md);
-        document.getElementById('sidebar-nav').innerHTML = html;
-        // 激活当前
-        var path = window.location.hash.slice(2) || 'README.md';
-        document.querySelectorAll('.sidebar-nav a').forEach(function (el) {
-          if (el.getAttribute('href') === path) el.classList.add('active');
-        });
+        renderSidebar(parseSidebar(md));
+        buildPdfList();
       });
 
-    /* 简易客户端搜索 */
+    /* 搜索 */
     (function () {
       var input = document.getElementById('search-input');
       var results = document.getElementById('search-results');
       var links = [];
       function collect() {
-        links = Array.from(document.querySelectorAll('.sidebar-nav a')).map(function (a) {
-          return { text: a.textContent.trim(), href: a.getAttribute('href') };
+        links = Array.from(document.querySelectorAll('#sidebar-nav a')).map(function (a) {
+          return { text: a.textContent.trim(), href: a.href };
         });
       }
-      setTimeout(collect, 500);
-      input.addEventListener('focus', function () { collect(); results.classList.add('open'); });
-      input.addEventListener('blur', function () { setTimeout(function () { results.classList.remove('open'); }, 150); });
+      input.addEventListener('focus', function () { collect(); });
       input.addEventListener('input', function () {
         var q = input.value.toLowerCase().trim();
-        if (!q) { results.innerHTML = ''; results.classList.add('open'); return; }
-        var filtered = links.filter(function (l) { return l.text.toLowerCase().includes(q); }).slice(0, 8);
+        if (!q) { results.classList.remove('open'); results.innerHTML = ''; return; }
+        var filtered = links.filter(function (l) { return l.text.toLowerCase().indexOf(q) >= 0; }).slice(0, 10);
         results.innerHTML = filtered.map(function (l) {
-          return '<li><a href="' + l.href + '">' + l.text + '</a></li>';
+          return '<a href="' + l.href + '">' + l.text + '</a>';
         }).join('');
-        results.classList.add('open');
+        results.classList.toggle('open', filtered.length > 0);
       });
-      results.addEventListener('click', function (e) {
-        var a = e.target.closest('a');
-        if (a) { input.value = ''; results.classList.remove('open'); }
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.search-box')) results.classList.remove('open');
       });
     })();
+
+    /* docsify 每次渲染后重建 PDF 列表与高亮（用官方 doneEach 钩子，见底部 $docsify.plugins） */
   </script>
 
   <script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
-  <script src="//cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
-  <script src="//cdn.jsdelivr.net/npm/docsify@4/lib/plugins/zoom-image.min.js"></script>
   <script>
+    var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     window.$docsify = {
       name: '',
       repo: '',
-      basePath: '/ai-courses/',
+      basePath: isLocal ? '/' : '/ai-courses/',
       loadSidebar: false,
       loadNavbar: false,
       subMaxLevel: 2,
       auto2top: true,
       homepage: 'README.md',
-      search: { placeholder: '搜索课程 / 讲次', noData: '没有找到结果', depth: 3 }
+      plugins: {
+        doneEach: function () { buildPdfList(); setActive(); }
+      }
     };
   </script>
 </body>
