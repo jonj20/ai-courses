@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ai-courses · 课程 PDF 库</title>
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css" />
+  <style>
+    :root {
+      --app-name: ai-courses;
+      --theme-color: #2f6feb;
+    }
+    .markdown-section { max-width: 900px; }
+    .sidebar { padding-bottom: 40px; }
+    .sidebar ul { line-height: 1.6; }
+    .sidebar li > a { font-size: 14px; }
+    .pdf-link { color: #2f6feb; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    // 让指向 PDF 的链接在新标签页打开，避免 docsify 路由拦截
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (/\.pdf($|\?)/i.test(href)) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.open(a.href, '_blank', 'noopener');
+      }
+    }, true);
+  </script>
+
+  <script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
+  <script src="//cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/docsify@4/lib/plugins/zoom-image.min.js"></script>
+  <script>
+    window.$docsify = {
+      name: 'ai-courses',
+      repo: '',
+      loadSidebar: true,
+      loadNavbar: true,
+      subMaxLevel: 2,
+      auto2top: true,
+      homepage: 'README.md',
+      search: {
+        placeholder: '搜索课程/讲次',
+        noData: '没有结果',
+        depth: 3
+      }
+    };
+  </script>
+</body>
+</html>
